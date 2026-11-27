@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8">
+        <title>AttractorLab</title>
+        <style>
+            html, body { margin: 0; height: 100%; background: #111; }
+            canvas { width: 100vw; height: 100vh; display: block; }
+        </style>
+    </head>
+    <body>
+        <canvas id="gfx"></canvas>
+        <script type="module">
+            import { App } from "./js/app.js";
+
+            const app = new App("gfx");
+            await app.initApp();
+
+            app.render();
+        </script>
+    </body>
+</html>
