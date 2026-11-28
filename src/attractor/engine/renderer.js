@@ -330,16 +330,12 @@ export class Renderer {
     }
 
     /**
-     * Empties the mesh and frees its GPU memory, replacing the buffers with
-     * new ones at the initial capacity. The mesh stays usable.
+     * Empties the mesh and frees its GPU memory.
      * @param {DynamicMesh} mesh
      */
     clearMesh(mesh) {
-
         mesh.vertexBuffer.destroy();
         mesh.indexBuffer.destroy();
-
-        this.#allocateMesh(mesh, mesh.initialVertexCapacity, mesh.initialIndexCapacity);
     }
 
     /**

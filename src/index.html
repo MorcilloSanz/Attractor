@@ -3,19 +3,53 @@
     <head>
         <meta charset="utf-8">
         <title>AttractorLab</title>
-        <style>
-            html, body { margin: 0; height: 100%; background: #111; }
-            canvas { width: 100vw; height: 100vh; display: block; }
-        </style>
+        <link rel="stylesheet" href="styles.css">
     </head>
     <body>
+        <!-- WebGPU canvas -->
         <canvas id="gfx"></canvas>
-        <script type="module">
-            import { App } from "./js/app.js";
 
+        <!-- Navigation -->
+        <div class="nav">
+            <button class="nav-btn nav-btn--left" id="btn-left" type="button" aria-label="Anterior">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+            </button>
+            <button class="nav-btn nav-btn--right" id="btn-right" type="button" aria-label="Siguiente">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Logic -->
+        <script type="module">
+            import { App } from "./attractor/app.js";
+            import { AttractorType } from "./attractor/attractor.js";
+
+            // App Attractors
             const app = new App("gfx");
             await app.initApp();
 
+            // Navigation events
+            document.getElementById("btn-left").addEventListener("click", () => {
+                if(app.getAttractorType() > AttractorType.NONE) {
+                    app.reset();
+                    app.setAttractorType(app.getAttractorType() - 1);
+                }
+            });
+
+            document.getElementById("btn-right").addEventListener("click", () => {
+                if(app.getAttractorType() < AttractorType.ROSSLER) {
+                    app.reset();
+                    app.setAttractorType(app.getAttractorType() + 1);
+                }
+            });
+
+            // Render WebGPU
             app.render();
         </script>
     </body>

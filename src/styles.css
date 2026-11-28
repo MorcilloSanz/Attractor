@@ -1,0 +1,77 @@
+html, body { 
+    margin: 0; 
+    height: 100%; 
+    background: #111; 
+}
+
+canvas { 
+    width: 100vw; 
+    height: 100vh; 
+    display: block; 
+}
+
+.nav {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 clamp(12px, 3vw, 32px);
+    pointer-events: none;       /* el canvas sigue recibiendo eventos */
+}
+
+.nav-btn {
+    pointer-events: auto;
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    color: rgba(255, 255, 255, 0.85);
+    cursor: pointer;
+    box-shadow:
+        0 4px 20px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.15s ease,
+        box-shadow 0.2s ease;
+}
+
+.nav-btn svg {
+    width: 22px;
+    height: 22px;
+    transition: transform 0.2s ease;
+}
+
+.nav-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.28);
+    color: #fff;
+    box-shadow:
+        0 6px 28px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.nav-btn--left:hover svg  { transform: translateX(-2px); }
+.nav-btn--right:hover svg { transform: translateX(2px); }
+
+.nav-btn:active {
+    transform: scale(0.92);
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.nav-btn:focus-visible {
+    outline: 2px solid rgba(120, 170, 255, 0.9);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nav-btn, .nav-btn svg { transition: none; }
+}
