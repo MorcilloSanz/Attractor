@@ -142,6 +142,9 @@ export class App {
 
         const dt = 0.005;
 
+        if (this.attractorType === AttractorType.NONE)
+            return;
+
         for (let i = 0; i < this.STEPS_PER_FRAME; i++) {
             
             switch (this.attractorType) {
@@ -159,24 +162,36 @@ export class App {
         }
     }
 
+    /**
+     * Selects the attractor to compute from the next frame on.
+     * Does not clear the current curve; call {@link App#reset} first to start from scratch.
+     * @param {number} attractorType - One of the {@link AttractorType} values.
+     */
     setAttractorType(attractorType) {
         this.attractorType = attractorType;
     }
 
+    /**
+     * @returns {number} The current attractor, one of the {@link AttractorType} values.
+     */
     getAttractorType() {
         return this.attractorType;
     }
 
+    /**
+     * Clears the curve: frees the mesh and creates an empty one, restores the
+     * initial point {@link App#POINT_T0} and ends the current line, so the next
+     * point won't be joined to the previous curve. The attractor type is kept.
+     */
     reset() {
 
         // Clear mesh
         this.renderer.clearMesh(this.mesh);
-        this.mesh = null;
         this.mesh = this.renderer.createDynamicMesh(this.FLOATS_PER_VERTEX);
 
         // Reset initial conditions
-        this.point = [];
         this.point = [...this.POINT_T0];
+        this.#breakLine();
     }
 
     /**
