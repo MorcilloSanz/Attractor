@@ -1,4 +1,4 @@
-import katex from "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.mjs";
+import katex from "./vendor/katex.mjs";
 import { AttractorType } from "./attractor.js";
 
 /** Derivative in Leibniz notation, e.g. d("x") -> dx/dt */
