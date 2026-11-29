@@ -35,7 +35,11 @@ It runs entirely in the browser with plain ES modules. There is no framework, bu
 
 ## Attractors
 
+An **attractor** is the set of states that a dynamical system settles into over time, no matter where it starts nearby. A **strange attractor** is one with a fractal structure on which the motion is chaotic. The trajectory never repeats itself and is extremely sensitive to initial conditions, yet it always stays confined to the same recognizable shape.
+
 ### Lorenz
+
+Introduced in 1963 by meteorologist Edward Lorenz as a simplified model of atmospheric convection. While studying it, Lorenz noticed that tiny changes in the initial conditions led to completely different outcomes, an idea later popularized as the *butterfly effect*. Its two-lobed shape, fittingly, resembles a butterfly.
 
 $$
 \begin{aligned}
@@ -43,10 +47,11 @@ $$
 \frac{dy}{dt} &= x (\rho - z) - y \\
 \frac{dz}{dt} &= x y - \beta z
 \end{aligned}
-\qquad \sigma = 10,\ \rho = 28,\ \beta = \tfrac{8}{3}
 $$
 
 ### Rössler
+
+Proposed in 1976 by the German biochemist Otto Rössler, who was looking for a system even simpler than Lorenz's that still behaved chaotically. It has a single nonlinear term and produces a flat spiral that slowly winds outward until it occasionally folds back up and over itself.
 
 $$
 \begin{aligned}
@@ -54,10 +59,11 @@ $$
 \frac{dy}{dt} &= x + a y \\
 \frac{dz}{dt} &= b + z (x - c)
 \end{aligned}
-\qquad a = 0.1,\ b = 0.1,\ c = 14
 $$
 
 ### Aizawa
+
+Named after Yoji Aizawa, it is a variation of the Langford system. Trajectories wrap around a sphere-like surface and travel through a tube along its axis, creating one of the most visually striking shapes among the classic attractors.
 
 $$
 \begin{aligned}
@@ -67,11 +73,9 @@ $$
 \end{aligned}
 $$
 
-$$
-a = 0.95,\ b = 0.7,\ c = 0.6,\ d = 3.5,\ e = 0.25,\ f = 0.1
-$$
-
 ### Sprott B
+
+In 1994, physicist J. C. Sprott ran a systematic computer search for the simplest possible chaotic systems and found 19 of them, labeled A to S. System B is one of these minimal flows, with only five terms and two quadratic nonlinearities.
 
 $$
 \begin{aligned}
@@ -79,7 +83,6 @@ $$
 \frac{dy}{dt} &= x - b y \\
 \frac{dz}{dt} &= c - x y
 \end{aligned}
-\qquad a = 0.4,\ b = 1.2,\ c = 1
 $$
 
 ## Getting started
