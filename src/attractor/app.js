@@ -118,16 +118,15 @@ export class App {
      * with a color that shifts slowly along the curve.
      * @param {number[]} point - Point [x, y, z] in attractor space.
      */
-    #addAttractorResult(point) {
+    #addAttractorResult(point, s = 0.035, tx = 0, ty = 0, tz = -25) {
 
         // Scale and center the attractor into roughly [-1, 1] (Lorenz z is centered around 25)
         const [x, y, z] = point;
-        const k = 0.035;
 
         const h = this.mesh.vertexCount * 0.001;
 
         this.#addPoint(
-            x * k, (z - 25) * k, y * k,
+            (x + tx) * s, (z + tz) * s, (y + ty) * s,
             0.5 + 0.5 * Math.sin(h),
             0.5 + 0.5 * Math.sin(h + 2.1),
             0.5 + 0.5 * Math.sin(h + 4.2),
@@ -150,15 +149,23 @@ export class App {
             switch (this.attractorType) {
                 case AttractorType.LORENZ:
                     this.point = Attractors.LorenzEulerStep(this.point, dt);
+                    this.#addAttractorResult(this.point, 0.035, 0, 0, -25);
                     break;
                 case AttractorType.ROSSLER:
                     this.point = Attractors.RosslerEulerStep(this.point, dt);
+                    this.#addAttractorResult(this.point, 0.05, 0, 0, -15);
+                    break;
+                case AttractorType.AIZAWA:
+                    this.point = Attractors.AizawaEulerStep(this.point, dt);
+                    this.#addAttractorResult(this.point, 0.65, 0, 0, -0.75);
+                    break;
+                case AttractorType.SPROTTB:
+                    this.point = Attractors.SprottBEulerStep(this.point, dt);
+                    this.#addAttractorResult(this.point, 0.10, 0, 0, 0);
                     break;
                 default:
                     break;
             }
-
-            this.#addAttractorResult(this.point);
         }
     }
 
