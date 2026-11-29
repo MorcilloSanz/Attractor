@@ -10,6 +10,153 @@ canvas {
     display: block; 
 }
 
+/* ---------- Attractor info ---------- */
+
+.info {
+    --gutter: clamp(16px, 3vw, 32px);
+
+    position: fixed;
+    top: var(--gutter);
+    left: var(--gutter);
+    max-width: calc(100vw - 2 * var(--gutter));
+    box-sizing: border-box;
+    padding: 14px 20px 16px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    background: rgba(255, 255, 255, 0.04);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    color: rgba(255, 255, 255, 0.88);
+    pointer-events: none;       /* el canvas sigue recibiendo eventos */
+    overflow: hidden;           /* recorta el contenido mientras se anima el tamaño */
+
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.info.is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+.info-title {
+    margin: 0;
+}
+
+/* Clickable header: name + chevron */
+.info-header {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.info-header:disabled {
+    cursor: default;
+}
+
+.info-header:focus-visible {
+    outline: 2px solid rgba(120, 170, 255, 0.9);
+    outline-offset: 3px;
+    border-radius: 6px;
+}
+
+.info-name {
+    font: 600 22px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    letter-spacing: 0.01em;
+    color: #fff;
+    white-space: nowrap;
+}
+
+.info-chevron {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-left: auto;
+    color: rgba(255, 255, 255, 0.55);
+    transition: transform 0.25s ease, color 0.2s ease;
+}
+
+.info-header:hover .info-chevron {
+    color: #fff;
+}
+
+.info.is-open .info-chevron {
+    transform: rotate(180deg);
+}
+
+/* Equations + parameters, only when expanded */
+.info-body {
+    display: none;
+    margin-top: 12px;
+    animation: info-in 0.3s ease both;
+}
+
+.info.is-open .info-body {
+    display: block;
+}
+
+.info-eqs {
+    font-size: clamp(13px, 1.6vw, 18px);
+}
+
+.info-eqs .katex-display {
+    margin: 0;
+    text-align: left;
+}
+
+.info-eqs .katex-display > .katex {
+    text-align: left;
+}
+
+.info-params {
+    margin-top: 12px;
+    font-size: clamp(12px, 1.2vw, 14px);
+    color: rgba(255, 255, 255, 0.82);
+}
+
+.info-hint {
+    margin: 6px 0 0;
+    font: 400 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: rgba(255, 255, 255, 0.75);
+}
+
+/* Intro (no attractor): only name + hint, not expandable; with an attractor: no hint */
+.info.is-intro .info-body,
+.info.is-intro .info-chevron,
+.info:not(.is-intro) .info-hint {
+    display: none;
+}
+
+.info.is-changing .info-name,
+.info.is-changing .info-hint,
+.info.is-changing .info-eqs,
+.info.is-changing .info-params {
+    animation: info-in 0.35s ease both;
+}
+
+.info.is-changing .info-hint   { animation-delay: 0.05s; }
+
+.info.is-changing .info-eqs    { animation-delay: 0.05s; }
+.info.is-changing .info-params { animation-delay: 0.10s; }
+
+@keyframes info-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* ---------- Navigation ---------- */
+
 .nav {
     position: fixed;
     inset: 0;
@@ -73,5 +220,10 @@ canvas {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .nav-btn, .nav-btn svg { transition: none; }
+    .nav-btn, .nav-btn svg, .info, .info-chevron { transition: none; }
+    .info-body,
+    .info.is-changing .info-name,
+    .info.is-changing .info-hint,
+    .info.is-changing .info-eqs,
+    .info.is-changing .info-params { animation: none; }
 }

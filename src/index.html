@@ -3,11 +3,30 @@
     <head>
         <meta charset="utf-8">
         <title>AttractorLab</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
         <link rel="stylesheet" href="styles.css">
     </head>
     <body>
         <!-- WebGPU canvas -->
         <canvas id="gfx"></canvas>
+
+        <!-- Attractor info -->
+        <div class="info" id="info" aria-live="polite">
+            <h1 class="info-title">
+                <button class="info-header" type="button" aria-expanded="false" aria-controls="info-body">
+                    <span class="info-name"></span>
+                    <svg class="info-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </button>
+            </h1>
+            <p class="info-hint"></p>
+            <div class="info-body" id="info-body">
+                <div class="info-eqs"></div>
+                <div class="info-params"></div>
+            </div>
+        </div>
 
         <!-- Navigation -->
         <div class="nav">
@@ -29,24 +48,31 @@
         <script type="module">
             import { App } from "./attractor/app.js";
             import { AttractorType } from "./attractor/attractor.js";
+            import { AttractorInfoPanel } from "./attractor/equations.js";
 
             // App Attractors
             const app = new App("gfx");
             await app.initApp();
 
+            // Attractor Info
+            const info = new AttractorInfoPanel("info");
+            info.show(app.getAttractorType());
+
+            const select = (type) => {
+                app.reset();
+                app.setAttractorType(type);
+                info.show(type);
+            };
+
             // Navigation events
             document.getElementById("btn-left").addEventListener("click", () => {
-                if(app.getAttractorType() > AttractorType.NONE) {
-                    app.reset();
-                    app.setAttractorType(app.getAttractorType() - 1);
-                }
+                if (app.getAttractorType() > AttractorType.NONE)
+                    select(app.getAttractorType() - 1);
             });
 
             document.getElementById("btn-right").addEventListener("click", () => {
-                if(app.getAttractorType() < AttractorType.SPROTTB) {
-                    app.reset();
-                    app.setAttractorType(app.getAttractorType() + 1);
-                }
+                if (app.getAttractorType() < AttractorType.SPROTTB)
+                    select(app.getAttractorType() + 1);
             });
 
             // Render WebGPU
