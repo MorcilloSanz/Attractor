@@ -12,11 +12,15 @@ export class Renderer {
 
     /**
      * @param {string} canvasID - id of the `<canvas>` element to render into.
+     * @param {number} [sampleCount=4] - MSAA samples per pixel: 4 (antialiasing) or 1 (off).
+     * WebGPU guarantees 4 for the canvas format and depth24plus.
      */
-    constructor(canvasID) {
+    constructor(canvasID, sampleCount = 4) {
         this.canvasID = canvasID;
+        this.sampleCount = sampleCount;
         this.depthFormat = "depth24plus";
         this.depthTexture = null;
+        this.msaaTexture = null;
     }
 
     /**
@@ -48,8 +52,8 @@ export class Renderer {
 
     /**
      * Matches the canvas resolution to its CSS size (times devicePixelRatio)
-     * and recreates the depth texture at that size. Called automatically on
-     * window resize.
+     * and recreates the depth texture and, with MSAA, the multisampled color
+     * texture at that size. Called automatically on window resize.
      */
     resize() {
 
@@ -57,14 +61,29 @@ export class Renderer {
         this.canvas.width  = Math.max(1, Math.floor(this.canvas.clientWidth  * dpr));
         this.canvas.height = Math.max(1, Math.floor(this.canvas.clientHeight * dpr));
 
-        if (this.depthTexture)
-            this.depthTexture.destroy();
+        const size = [this.canvas.width, this.canvas.height];
 
+        this.depthTexture?.destroy();
+        this.msaaTexture?.destroy();
+        this.msaaTexture = null;
+
+        // The depth buffer must have the same sample count as the color target
         this.depthTexture = this.device.createTexture({
-            size: [this.canvas.width, this.canvas.height],
+            size,
             format: this.depthFormat,
+            sampleCount: this.sampleCount,
             usage: GPUTextureUsage.RENDER_ATTACHMENT,
         });
+
+        // Multisampled color target, resolved into the canvas texture at the end of each pass
+        if (this.sampleCount > 1) {
+            this.msaaTexture = this.device.createTexture({
+                size,
+                format: this.format,
+                sampleCount: this.sampleCount,
+                usage: GPUTextureUsage.RENDER_ATTACHMENT,
+            });
+        }
     }
 
     /**
@@ -103,6 +122,9 @@ export class Renderer {
                 //topology: "triangle-list",
                 //frontFace: "ccw",
                 //cullMode: "back",
+            },
+            multisample: {
+                count: this.sampleCount,
             },
             depthStencil: {
                 format: this.depthFormat,
@@ -211,23 +233,29 @@ export class Renderer {
 
     /**
      * Begins a render pass on the current canvas texture, clearing color and depth.
+     * With MSAA it draws into the multisampled texture and resolves it into the
+     * canvas texture when the pass ends.
      * @param {GPUCommandEncoder} encoder
      * @returns {GPURenderPassEncoder}
      */
     beginPass(encoder) {
 
+        const canvasView = this.context.getCurrentTexture().createView();
+        const msaa = this.msaaTexture !== null;
+
         return encoder.beginRenderPass({
             colorAttachments: [{
-                view: this.context.getCurrentTexture().createView(),
+                view: msaa ? this.msaaTexture.createView() : canvasView,
+                resolveTarget: msaa ? canvasView : undefined,
                 clearValue: { r: 0.07, g: 0.07, b: 0.09, a: 1 },
                 loadOp: "clear",
-                storeOp: "store",
+                storeOp: msaa ? "discard" : "store",   // with MSAA only the resolved image is needed
             }],
             depthStencilAttachment: {
                 view: this.depthTexture.createView(),
                 depthClearValue: 1.0,
                 depthLoadOp: "clear",
-                depthStoreOp: "store",
+                depthStoreOp: "discard",               // depth isn't read after the pass
             },
         });
     }

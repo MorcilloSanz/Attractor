@@ -1,8 +1,20 @@
 import { mat4 } from "./engine/mat4.js";
 import { Renderer } from "./engine/renderer.js";
 import { AttractorType, Attractors } from "./attractor.js";
+import { PALETTES, samplePalette, SpeedColorMap } from "./colors.js";
 
 const SHADER_PATH = "../wgsl/shader.wgsl";
+
+/**
+ * Per attractor: Euler step, transform into roughly [-1, 1] (scene = (p + offset) * scale)
+ * and color gradient (slow -> fast).
+ */
+const ATTRACTOR_CONFIG = {
+    [AttractorType.LORENZ]:  { step: Attractors.LorenzEulerStep,  scale: 0.035, offset: [0, 0, -25],   palette: PALETTES.ember  },
+    [AttractorType.ROSSLER]: { step: Attractors.RosslerEulerStep, scale: 0.05,  offset: [0, 0, -15],   palette: PALETTES.ocean  },
+    [AttractorType.AIZAWA]:  { step: Attractors.AizawaEulerStep,  scale: 0.65,  offset: [0, 0, -0.75], palette: PALETTES.aurora },
+    [AttractorType.SPROTTB]: { step: Attractors.SprottBEulerStep, scale: 0.10,  offset: [0, 0, 0],     palette: PALETTES.sunset },
+};
 
 /**
  * Draws an Attractor that grows a few segments every frame,
@@ -26,7 +38,10 @@ export class App {
     bindGroup     = null;
 
     STEPS_PER_FRAME = 5;
+    DT = 0.005;
     POINT_T0 = [0.1, 0, 0];
+
+    colorMaps = new Map();  // AttractorType -> SpeedColorMap, built on first use
 
     mesh = null;
     point = [...this.POINT_T0];
@@ -114,59 +129,59 @@ export class App {
     }
 
     /**
-     * Converts an attractor point to scene space and adds it to the mesh,
-     * with a color that shifts slowly along the curve.
+     * Converts an attractor point to scene space and adds it to the mesh.
+     * The attractor's z axis is drawn as the scene's up axis.
      * @param {number[]} point - Point [x, y, z] in attractor space.
+     * @param {number[]} color - [r, g, b] in [0, 1].
+     * @param {number} scale
+     * @param {number[]} offset - Added to the point before scaling, to center it.
      */
-    #addAttractorResult(point, s = 0.035, tx = 0, ty = 0, tz = -25) {
+    #addAttractorResult(point, color, scale, offset) {
 
-        // Scale and center the attractor into roughly [-1, 1] (Lorenz z is centered around 25)
-        const [x, y, z] = point;
+        const x = (point[0] + offset[0]) * scale;
+        const y = (point[1] + offset[1]) * scale;
+        const z = (point[2] + offset[2]) * scale;
 
-        const h = this.mesh.vertexCount * 0.001;
-
-        this.#addPoint(
-            (x + tx) * s, (z + tz) * s, (y + ty) * s,
-            0.5 + 0.5 * Math.sin(h),
-            0.5 + 0.5 * Math.sin(h + 2.1),
-            0.5 + 0.5 * Math.sin(h + 4.2),
-        );
+        this.#addPoint(x, z, y, ...color);
     }
 
     /**
-     * Advances the attractor STEPS_PER_FRAME Euler steps and adds
-     * each new point to the mesh.
+     * Advances the attractor STEPS_PER_FRAME Euler steps and adds each new
+     * point to the mesh, colored by the speed of the trajectory.
      */
     #computeAttractor() {
 
-        const dt = 0.005;
+        const config = ATTRACTOR_CONFIG[this.attractorType];
 
-        if (this.attractorType === AttractorType.NONE)
+        if (!config)
             return;
 
+        const colorMap = this.#getColorMap(this.attractorType);
+
         for (let i = 0; i < this.STEPS_PER_FRAME; i++) {
-            
-            switch (this.attractorType) {
-                case AttractorType.LORENZ:
-                    this.point = Attractors.LorenzEulerStep(this.point, dt);
-                    this.#addAttractorResult(this.point, 0.035, 0, 0, -25);
-                    break;
-                case AttractorType.ROSSLER:
-                    this.point = Attractors.RosslerEulerStep(this.point, dt);
-                    this.#addAttractorResult(this.point, 0.05, 0, 0, -15);
-                    break;
-                case AttractorType.AIZAWA:
-                    this.point = Attractors.AizawaEulerStep(this.point, dt);
-                    this.#addAttractorResult(this.point, 0.65, 0, 0, -0.75);
-                    break;
-                case AttractorType.SPROTTB:
-                    this.point = Attractors.SprottBEulerStep(this.point, dt);
-                    this.#addAttractorResult(this.point, 0.10, 0, 0, 0);
-                    break;
-                default:
-                    break;
-            }
+
+            const next  = config.step(this.point, this.DT);
+            const speed = SpeedColorMap.speed(this.point, next, this.DT);
+            const color = samplePalette(config.palette, colorMap.map(speed));
+
+            this.point = next;
+            this.#addAttractorResult(this.point, color, config.scale, config.offset);
         }
+    }
+
+    /**
+     * Returns the speed -> color map of an attractor, building it the first time.
+     * @param {number} attractorType
+     * @returns {SpeedColorMap}
+     */
+    #getColorMap(attractorType) {
+
+        if (!this.colorMaps.has(attractorType)) {
+            const { step } = ATTRACTOR_CONFIG[attractorType];
+            this.colorMaps.set(attractorType, new SpeedColorMap(step, this.POINT_T0, this.DT));
+        }
+
+        return this.colorMaps.get(attractorType);
     }
 
     /**
