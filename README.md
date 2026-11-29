@@ -1,4 +1,4 @@
-<h1 align="center">AttractorLab</h1>
+<h1 align="center">Attractor</h1>
 
 <p align="center">
   <strong>Watch strange attractors draw themselves in real time, rendered with WebGPU.</strong>
@@ -13,14 +13,14 @@
 
 <!-- Replace with your example image -->
 <p align="center">
-  <img src="docs/img.png" alt="AttractorLab screenshot" width="100%">
+  <img src="docs/img.png" alt="Attractor screenshot" width="100%">
 </p>
 
 ---
 
 ## About
 
-AttractorLab is a small, dependency-free WebGPU app that integrates chaotic dynamical systems step by step and draws their trajectories as glowing 3D curves. The curve grows a few segments every frame while the scene slowly rotates, so you can see the shape of each attractor emerge from a single point.
+Attractor is a small, dependency-free WebGPU app that integrates chaotic dynamical systems step by step and draws their trajectories as glowing 3D curves. The curve grows a few segments every frame while the scene slowly rotates, so you can see the shape of each attractor emerge from a single point.
 
 It runs entirely in the browser with plain ES modules. There is no framework, bundler or build step.
 
@@ -93,8 +93,8 @@ You need a browser with WebGPU support, such as a recent version of Chrome, Edge
 The app uses ES modules and loads its shader with `fetch`, so it must be served over HTTP. Opening `index.html` directly from disk won't work.
 
 ```bash
-git clone https://github.com/MorcilloSanz/AttractorLab.git
-cd AttractorLab
+git clone https://github.com/MorcilloSanz/Attractor.git
+cd Attractor
 
 # Any static server works, for example:
 python3 -m http.server 8000
@@ -104,12 +104,10 @@ npx serve .
 
 Then open <http://localhost:8000> in your browser.
 
-KaTeX is loaded from a CDN, so you need an internet connection for the equations panel.
-
 ## Project structure
 
 ```
-AttractorLab/
+Attractor/
 ├── index.html              # Page layout and entry point
 ├── styles.css              # Info panel and navigation styles
 ├── wgsl/
